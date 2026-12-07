@@ -72,6 +72,11 @@ function abrirGuia(ancora) {
 
 ext.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.type !== 'maratona:update') return;
+  // v1.4.3: só a própria extensão (páginas dela ou o script dela dentro da Crunchyroll). Origem comparada com new URL, nunca com includes/regex.
+  if (!sender || sender.id !== ext.runtime.id) return;
+  let origem = '';
+  try { origem = new URL(sender.url || '').origin; } catch (_) { return; }
+  if (origem !== 'https://www.crunchyroll.com' && origem !== new URL(ext.runtime.getURL('/')).origin) return;
   const run = msg.cmd === 'check' ? procurar() : msg.cmd === 'check-soft' ? procurarSeVelho() : msg.cmd === 'apply' ? aplicar() : msg.cmd === 'guide' ? abrirGuia(msg.data)
     : msg.cmd === 'diag' ? tipoInstalacao().then((instalacao) => ({ instalacao }))
     : msg.cmd === 'dismiss' ? salvarUpd({ dispensada: typeof msg.data === 'string' ? msg.data.slice(0, 20) : null }) : Promise.resolve({});
@@ -126,14 +131,32 @@ async function conferirDisco() {
   } catch (_) { /* manifest no meio da gravação: tenta no próximo minuto */ }
 }
 
-async function injetarNasAbas() {
-  if (!ext.scripting) return;
-  try {
-    for (const t of await ext.tabs.query({ url: CR_TABS })) {
-      if (t.discarded) continue;
-      ext.scripting.executeScript({ target: { tabId: t.id }, files: CONTENT }).catch(() => {});
-    }
-  } catch (_) {}
+// v1.4.3: 'mt.injetado' = versão que já foi posta em TODAS as abas. Sai do storage ao começar e só volta depois que o
+// executeScript de todas as abas terminar; se o service worker morrer no meio, a marca fica ausente e o próximo despertar refaz.
+let injetando = null;
+const TEMPO_ABA = 8000; // ms que cada aba tem para responder ao executeScript; estourou, conta como feita
+function injetarNasAbas() {
+  if (!ext.scripting) return Promise.resolve();
+  if (injetando) return injetando;
+  injetando = (async () => {
+    try {
+      await ext.storage.local.remove('mt.injetado');
+      const feitos = [];
+      for (const t of await ext.tabs.query({ url: CR_TABS })) {
+        if (t.discarded) continue;
+        // v1.4.3 (rodada 2): tempo-limite por aba. Aba congelada, renderer travado ou alert aberto deixam o executeScript pendurado
+        // para sempre; sem o limite, 'mt.injetado' nunca era gravado e o alarme de 1 min reinjetava em TODAS as abas a cada despertar.
+        feitos.push(Promise.race([
+          ext.scripting.executeScript({ target: { tabId: t.id }, files: CONTENT }).catch(() => {}),
+          new Promise((ok) => setTimeout(ok, TEMPO_ABA)),
+        ]));
+      }
+      await Promise.all(feitos);
+      await ext.storage.local.set({ 'mt.injetado': versaoAtual() });
+    } catch (_) {}
+    injetando = null;
+  })();
+  return injetando;
 }
 
 const agendar = () => {
@@ -161,3 +184,6 @@ ext.runtime.onInstalled.addListener(async (d) => {
 });
 // o service worker pode dormir: garante os alarmes sempre que acordar
 ext.alarms.get('mt-disco').then((a) => { if (!a) agendar(); }, () => agendar());
+// v1.4.3: a cada despertar, refaz o que a morte do service worker pode ter deixado pela metade (aqui, no topo do script, como os alarmes)
+selo(); // o ícone sai do storage, não de um evento que talvez já tenha passado
+ext.storage.local.get('mt.injetado').then((r) => { if (r['mt.injetado'] !== versaoAtual()) injetarNasAbas(); }, () => {});
