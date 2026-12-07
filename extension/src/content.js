@@ -1177,8 +1177,9 @@
     }
   };
   ext.storage.onChanged.addListener(onStore);
-  const onMsg = (m) => {
+  const onMsg = (m, sender) => {
     if (!alive() || !m) return;
+    if (!sender || sender.id !== ext.runtime.id) return; // v1.4.3: só mensagens da própria extensão
     if (m.type === 'maratona:tutorial') { ready = true; tutorial(); }
     if (m.type === 'maratona:news') { newsFrom = ''; news(); }
     if (m.type === 'maratona:menu') toggleMenu('auto'); // clique no ícone da extensão na barra do navegador

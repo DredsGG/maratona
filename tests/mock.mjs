@@ -64,7 +64,11 @@ let controlsUntil = 0;
 document.getElementById('player-container').addEventListener('pointermove', () => { controlsUntil = Date.now() + 2000; window.__mock.wakes = (window.__mock.wakes || 0) + 1; });
 function seg() { const e = EPS[ep()]; if (!e) return null; const awake = Date.now() < controlsUntil;
   return e.segs.find((s) => v.currentTime >= s.start && v.currentTime < s.end && (awake || v.currentTime < s.start + 5)) || null; }
-setInterval(() => {
+// O botão de pular acompanha a posição do vídeo como o player de verdade (que reage a seek/timeupdate na hora):
+// refresh() roda no intervalo e também em seeking/seeked/timeupdate, e o clique reavalia o trecho no instante do clique.
+// (Antes só o intervalo de 100 ms atualizava: logo depois de um seek o botão ainda mostrava o trecho antigo, o clique
+// da extensão caía nele e mandava o vídeo de volta para o fim da abertura, o que derrubava o e2e pt ~1 em 5.)
+function refresh() {
   document.getElementById('ep').textContent = ep();
   const awake = Date.now() < controlsUntil; ah.style.opacity = awake ? '1' : '0'; ah.style.pointerEvents = awake ? 'auto' : 'none';
   const s = seg();
@@ -73,8 +77,11 @@ setInterval(() => {
   else sk.setAttribute('aria-hidden', 'true');
   // como no site: depois de pular para o fim, o vídeo fica parado no último quadro, pausado, sem trocar
   if (v.duration && v.currentTime >= v.duration - 0.2 && !v.paused) v.pause();
-}, 100);
+}
+setInterval(refresh, 100);
+['seeking', 'seeked', 'timeupdate'].forEach((n) => v.addEventListener(n, refresh));
 sk.addEventListener('click', () => {
+  refresh(); // o trecho vale no instante do clique, não o do último intervalo
   if (sk.getAttribute('aria-hidden') === 'true' || !cur) return; // escondido: o clique não faz nada (medido ao vivo)
   window.__mock.clicks.push({ ep: ep(), type: cur.type, at: v.currentTime, ts: Date.now() });
   v.currentTime = Math.min(cur.end, v.duration - 0.05);

@@ -238,8 +238,8 @@ const cardTxt = () => p.evaluate(() => { const c = document.querySelector('marat
 await sw.evaluate(() => chrome.storage.local.set({ 'mt.onboard': { tutorial: 'visto', visto: '1.3.0', novidades: '1.3.0' } }));
 await p.reload();
 const nv = await until(cardTxt, 8000);
-// (até 8 frases, as mais novas primeiro: na 1.4.0 entram as da 1.4.0, 1.3.2 e 1.3.1; antes da 1.4.0 eram as da 1.3.x com "Já vi todos")
-check('quadro "Novidades" aparece na Fila com o que mudou desde a 1.3.0, a versão nova primeiro', nv && /Novidades da v\d/.test(nv) && nv.indexOf('Fila agora vem dividida') >= 0 && nv.indexOf('Fila agora vem dividida') < nv.indexOf('Sininho no menu'), nv && nv.slice(0, 220));
+// (até 8 frases, as mais novas primeiro: na 1.4.3 entram as da 1.4.3, 1.4.1, 1.4.0 e 1.3.2; a 1.3.1 já fica de fora)
+check('quadro "Novidades" aparece na Fila com o que mudou desde a 1.3.0, a versão nova primeiro', nv && /Novidades da v\d/.test(nv) && nv.indexOf('Fila agora vem dividida') >= 0 && nv.indexOf('O aviso de versão nova no ícone') >= 0 && nv.indexOf('O aviso de versão nova no ícone') < nv.indexOf('Fila agora vem dividida') && nv.indexOf('Fila agora vem dividida') < nv.indexOf('Apoiar'), nv && nv.slice(0, 220));
 await p.screenshot({ path: path.join(SHOT, 'fila-novidades.png') });
 await p.reload();
 check('se a pessoa não fechou, o quadro volta na próxima abertura', !!(await until(cardTxt, 8000)));

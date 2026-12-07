@@ -2,6 +2,10 @@
 // Frases curtas, do ponto de vista de quem usa. Aparece uma vez, na primeira abertura depois da atualização.
 globalThis.MT_NOVIDADES = {
   pt: {
+    '1.4.3': [
+      "O aviso de versão nova no ícone não some mais.",
+      "Abas abertas recebem a versão nova mesmo se o navegador economizar memória.",
+    ],
     '1.4.1': [
       "Marcar episódios vistos ou \"Já vi todos\" agora marca também na Crunchyroll, para ficar tudo igual (dá para desligar no menu).",
       "Desmarcar e Recomeçar continuam só na Maratona: a Crunchyroll não tem desmarcar.",
@@ -42,6 +46,10 @@ globalThis.MT_NOVIDADES = {
     ],
   },
   en: {
+    '1.4.3': [
+      "The new-version badge on the icon no longer disappears.",
+      "Open tabs get the new version even if the browser saves memory.",
+    ],
     '1.4.1': [
       "Marking episodes as watched or \"I've seen them all\" now marks them on Crunchyroll too, so both match (you can turn it off in the menu).",
       "Unmarking and Start over stay in Maratona only: Crunchyroll has no unmark.",
@@ -82,6 +90,10 @@ globalThis.MT_NOVIDADES = {
     ],
   },
   es: {
+    '1.4.3': [
+      "El aviso de versión nueva en el icono ya no desaparece.",
+      "Las pestañas abiertas reciben la versión nueva aunque el navegador ahorre memoria.",
+    ],
     '1.4.1': [
       "Marcar episodios vistos o \"Ya los vi todos\" ahora también los marca en Crunchyroll, para que todo coincida (se puede desactivar en el menú).",
       "Desmarcar y Empezar de cero siguen solo en Maratona: Crunchyroll no tiene desmarcar.",
