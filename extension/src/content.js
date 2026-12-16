@@ -442,10 +442,10 @@
     if (!host) {
       host = document.createElement('maratona-ui');
       root = host.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="toast" role="status" hidden></div><div class="card" role="dialog" aria-modal="false" hidden></div>
+      montarSeguro(root, `<style>${CSS}</style><div class="wrap"><div class="toast" role="status" hidden></div><div class="card" role="dialog" aria-modal="false" hidden></div>
         <button class="fab" type="button" aria-label="Maratona" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${ICON_PATH}</svg><span class="fc" hidden></span></button>
         <div class="pop" role="status" hidden></div>
-        <div class="menu" role="dialog" aria-modal="false" hidden></div></div>`;
+        <div class="menu" role="dialog" aria-modal="false" hidden></div></div>`);
       // nada que acontece no nosso painel chega ao player (em tela cheia ele fica dentro do player: um clique pausaria o vídeo)
       for (const t of ['click', 'dblclick', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'wheel', 'contextmenu']) host.addEventListener(t, (e) => e.stopPropagation());
       const f = root.querySelector('.fab');
@@ -493,7 +493,7 @@
   function toast(msg, action, ms, bar) {
     const t = ui().querySelector('.toast');
     countdownOn = false;
-    t.innerHTML = `<span class="ic">${ICO.ff}</span><span class="msg">${esc(msg)}</span>${action ? `<button class="act" type="button">${esc(action.label)}</button>` : ''}${bar ? '<span class="bar"></span>' : ''}`;
+    montarSeguro(t, `<span class="ic">${ICO.ff}</span><span class="msg">${esc(msg)}</span>${action ? `<button class="act" type="button">${esc(action.label)}</button>` : ''}${bar ? '<span class="bar"></span>' : ''}`);
     if (action) t.querySelector('.act').addEventListener('click', (e) => { e.stopPropagation(); action.run(); });
     if (bar) { // barra laranja que esvazia, como a linha do tempo do player
       const b = t.querySelector('.bar');
@@ -591,12 +591,12 @@
   function renderTutorial() {
     const T = L(), n = T.steps.length, [h, p] = T.steps[step], last = step === n - 1, c = card();
     c.setAttribute('aria-label', T.tutTitle);
-    c.innerHTML = `${head(ICO.app, 'Maratona', T.tutTitle, T.step(step + 1, n))}
+    montarSeguro(c, `${head(ICO.app, 'Maratona', T.tutTitle, T.step(step + 1, n))}
       <div class="bd"><h3>${esc(h)}</h3><p>${p}</p></div>${langsHtml()}
       <div class="ft"><span class="dots">${T.steps.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</span>
         ${last ? '' : `<button class="lk skip" type="button">${esc(T.skip)}</button>`}
         ${step ? `<button class="btn sec back" type="button">${esc(T.back)}</button>` : ''}
-        <button class="btn pri go" type="button">${esc(last ? T.ok : T.nextBtn)}</button></div>`;
+        <button class="btn pri go" type="button">${esc(last ? T.ok : T.nextBtn)}</button></div>`);
     wire(c, renderTutorial);
     const sk = c.querySelector('.skip'); if (sk) sk.addEventListener('click', () => closeCard(false));
     const bk = c.querySelector('.back'); if (bk) bk.addEventListener('click', () => { step--; renderTutorial(); });
@@ -663,8 +663,8 @@
           <button class="apc${lang !== 'pt' ? ' hl' : ''}" type="button" data-ap="int"><span class="fl" aria-hidden="true">🌎</span><b>${esc(T.apInt)}</b><small>${esc(T.apIntSub)}</small></button></div>
         <p class="apn">${esc(T.apNote)}</p></div>`;
     }
-    c.innerHTML = `${head(ICO.heart, T.apKick, ap.pais === 'br' ? T.apBr : ap.pais === 'int' ? T.apInt : T.apTitle)}${body}${langsHtml()}
-      <div class="ft" style="padding-top:10px">${ap.pais ? `<button class="lk" type="button" data-back="1">${esc(T.apBack)}</button>` : ''}</div>`;
+    montarSeguro(c, `${head(ICO.heart, T.apKick, ap.pais === 'br' ? T.apBr : ap.pais === 'int' ? T.apInt : T.apTitle)}${body}${langsHtml()}
+      <div class="ft" style="padding-top:10px">${ap.pais ? `<button class="lk" type="button" data-back="1">${esc(T.apBack)}</button>` : ''}</div>`);
     wire(c, renderApoio);
     for (const b of c.querySelectorAll('[data-ap]')) b.addEventListener('click', () => { ap.pais = b.dataset.ap; salvarApoio(); renderApoio(); focoApoio(); });
     const bk = c.querySelector('[data-back]'); if (bk) bk.addEventListener('click', () => { ap.pais = null; salvarApoio(); renderApoio(); focoApoio(); });
@@ -712,8 +712,8 @@
     open = 'news'; card().classList.remove('ap');
     const T = L(), c = card();
     c.setAttribute('aria-label', T.newsTitle(BASE));
-    c.innerHTML = `${head(ICO.star, 'Maratona', T.newsTitle(BASE))}<div class="bd"><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>${langsHtml()}
-      <div class="ft"><span class="dots"></span><button class="btn pri go" type="button">${esc(T.ok)}</button></div>`;
+    montarSeguro(c, `${head(ICO.star, 'Maratona', T.newsTitle(BASE))}<div class="bd"><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>${langsHtml()}
+      <div class="ft"><span class="dots"></span><button class="btn pri go" type="button">${esc(T.ok)}</button></div>`);
     wire(c, news);
     c.querySelector('.go').addEventListener('click', () => closeCard(false));
     paint(c);
@@ -730,11 +730,11 @@
     const T = L(), c = card(), items = noteItems(upd.notas), urg = urgente();
     const note = updDone === 'loja' ? T.updStore : updDone ? T.updZip : '';
     c.setAttribute('aria-label', urg ? T.urgTitle(upd.ultima) : T.updTitle(upd.ultima));
-    c.innerHTML = `${head(urg ? ICO.alert : ICO.gift, urg ? T.urgKick : 'Maratona', urg ? T.urgTitle(upd.ultima) : T.updTitle(upd.ultima), `v${VERSION} → v${upd.ultima}`, urg)}
+    montarSeguro(c, `${head(urg ? ICO.alert : ICO.gift, urg ? T.urgKick : 'Maratona', urg ? T.urgTitle(upd.ultima) : T.updTitle(upd.ultima), `v${VERSION} → v${upd.ultima}`, urg)}
       <div class="bd">${urg ? `<span class="warn">${esc(T.urgPaused)}</span><p>${esc(T.urgSub)}</p>` : ''}
         ${items.length ? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${note ? `<div class="note">${esc(note)}</div>` : ''}</div>${langsHtml()}
       <div class="ft"><span class="dots"></span><button class="lk how" type="button">${esc(T.updHow)}</button>
-        <button class="btn pri go" type="button"${updBusy ? ' disabled' : ''}>${esc(updBusy ? '…' : T.updGo)}</button></div>`;
+        <button class="btn pri go" type="button"${updBusy ? ' disabled' : ''}>${esc(updBusy ? '…' : T.updGo)}</button></div>`);
     wire(c, updateCard);
     c.querySelector('.how').addEventListener('click', () => updCmd('guide', '#atualizar'));
     c.querySelector('.go').addEventListener('click', async () => {
@@ -852,7 +852,7 @@
     b.className = set.className;
     b.style.position = 'relative';
     const svgCls = (set.querySelector('svg') && set.querySelector('svg').getAttribute('class')) || '';
-    b.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${esc(svgCls)}">${ICON_PATH}</svg><span data-dot hidden style="position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:99px;background:#ff640a;box-shadow:0 0 0 2px #000"></span><span data-count hidden style="position:absolute;top:2px;right:0;min-width:18px;height:16px;padding:0 4px;border-radius:99px;background:#ff640a;color:#000;font:700 10px/16px DMSans,'DM Sans',sans-serif;text-align:center;box-shadow:0 0 0 2px #000"></span>`;
+    montarSeguro(b, `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="${esc(svgCls)}">${ICON_PATH}</svg><span data-dot hidden style="position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:99px;background:#ff640a;box-shadow:0 0 0 2px #000"></span><span data-count hidden style="position:absolute;top:2px;right:0;min-width:18px;height:16px;padding:0 4px;border-radius:99px;background:#ff640a;color:#000;font:700 10px/16px DMSans,'DM Sans',sans-serif;text-align:center;box-shadow:0 0 0 2px #000"></span>`);
     const stopEv = (ev) => ev.stopPropagation();
     for (const t of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick']) b.addEventListener(t, stopEv);
     b.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); toggleMenu('bar'); });
@@ -1001,7 +1001,7 @@
           <button class="lk o" data-act="nsee" data-sid="${esc(n.sid)}" type="button">${esc(T.notifSee)}</button><button class="lk" data-act="ndis" data-sid="${esc(n.sid)}" type="button">${esc(T.notifDismiss)}</button></div>`).join('')
           : `<p class="nempty">${esc(S.fila ? T.notifEmpty : T.notifOff)}</p>`}
         <div class="nfoot"><button class="lk" data-act="fila" type="button">${esc(T.fOpenFila)}</button>${lista.length > 1 ? `<button class="lk" data-act="nall" type="button">${esc(T.notifAll)}</button>` : ''}</div></div>`;
-    m.innerHTML = `<div class="mh"><span class="app">${ICO.app}</span><div class="mt"><b>Maratona</b><small class="st">${esc(lastStatus)}</small></div>
+    montarSeguro(m, `<div class="mh"><span class="app">${ICO.app}</span><div class="mt"><b>Maratona</b><small class="st">${esc(lastStatus)}</small></div>
         <button class="bell${menuView === 'notif' ? ' on' : ''}${nTot && menuView !== 'notif' ? ' ring' : ''}" data-act="bell" type="button" aria-label="${esc(T.notifTitle)}${nTot ? ' (' + nTot + ')' : ''}" title="${esc(T.notifTitle)}">${ICO.bell}${nTot ? `<span class="bc">+${Math.min(nTot, 99)}</span>` : ''}</button>
         <button class="sw" data-act="on" role="switch" aria-checked="${!!S.on}" aria-label="${esc(S.on ? T.master : T.masterOff)}" title="${esc(S.on ? T.master : T.masterOff)}" type="button"><i></i></button></div>
       ${nova ? `<button class="banner" data-act="apply" type="button">${esc(upd.urgente ? T.bannerUrg(upd.ultima) : T.banner(upd.ultima))}</button>` : ''}
@@ -1026,7 +1026,7 @@
       ${menuMsg ? `<p class="mmsg">${msgHtml(menuMsg)}</p>` : ''}
       <div class="mf"><div class="row"><button class="lk" data-act="check" type="button">${esc(T.check)}</button><button class="lk" data-act="report" type="button">${esc(T.report)}</button><button class="lk" data-act="news" type="button">${esc(T.newsLink)}</button>${globalThis.MT_APOIO ? `<button class="lk o" data-act="apoio" type="button">${esc(T.apoiar)}</button>` : ''}
           <button class="help" data-act="help" type="button" title="${esc(T.howto)}" aria-label="${esc(T.howto)}">?</button></div>
-        <div class="row"><span class="sig">${esc(T.madeBy)} <a href="https://github.com/DredsGG" target="_blank" rel="noopener noreferrer">Dreds</a> · v${esc(VERSION)}</span>${langsHtml()}</div></div>`;
+        <div class="row"><span class="sig">${esc(T.madeBy)} <a href="https://github.com/DredsGG" target="_blank" rel="noopener noreferrer">Dreds</a> · v${esc(VERSION)}</span>${langsHtml()}</div></div>`);
     for (const b of m.querySelectorAll('.langs button')) b.addEventListener('click', async (ev) => {
       ev.stopPropagation(); lang = b.dataset.l;
       try { await SYNC.set({ lang }); } catch (_) {}
@@ -1081,10 +1081,10 @@
   function mostrarPop(fresh) {
     const T = L(), el = ui().querySelector('.pop'), one = fresh.length === 1 ? fresh[0] : null;
     popSid = one ? one.sid : null;
-    el.innerHTML = `<span class="pi">${ICO.bell}</span><div class="pt"><span class="kick">${esc(T.notifKick)}</span>
+    montarSeguro(el, `<span class="pi">${ICO.bell}</span><div class="pt"><span class="kick">${esc(T.notifKick)}</span>
         <b>${esc(one ? one.t : T.notifMany(fresh.length))}</b><small>${esc(one ? T.notifSub(one.n) : fresh.map((n) => n.t).join(' · '))}</small>
         <div class="pa"><button class="btn pri" data-pa="see" type="button">${esc(T.notifSee)}</button></div></div>
-      <button class="x" data-pa="x" type="button" aria-label="${esc(T.close)}" title="${esc(T.close)}">${ICO.x}</button>`;
+      <button class="x" data-pa="x" type="button" aria-label="${esc(T.close)}" title="${esc(T.close)}">${ICO.x}</button>`);
     el.onclick = (e) => {
       const b = e.target.closest('[data-pa]'); if (!b) return;
       hidePop();

@@ -5,7 +5,7 @@ const SYNC = ext.storage.sync || ext.storage.local; // Opera: sync pode não exi
 const REPO = 'DredsGG/maratona';
 const UPD_KEY = 'mt.update';
 const CR_TABS = ['https://www.crunchyroll.com/*'];
-const CONTENT = ['src/i18n.js', 'src/novidades.js', 'src/vendor/qrcode.js', 'src/apoio.js', 'src/content.js', 'src/fila.js'];
+const CONTENT = ['src/seguro.js', 'src/i18n.js', 'src/novidades.js', 'src/vendor/qrcode.js', 'src/apoio.js', 'src/content.js', 'src/fila.js'];
 
 const cmpVer = (a, b) => {
   const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0), pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
@@ -21,6 +21,14 @@ async function salvarUpd(patch) {
   return novo;
 }
 
+// Só links do Release da própria Maratona são aceitos: valido ao salvar (procurar) e ao usar (aplicar), porque o storage pode ter
+// sido mexido entre uma coisa e outra. Fora do padrão: página padrão e nenhum download.
+const PAGINA_PADRAO = `https://github.com/${REPO}/releases/latest`;
+const PAGINA_OK = /^https:\/\/github\.com\/DredsGG\/maratona\/releases\/(?!.*\.\.)/;
+const ZIP_OK = /^https:\/\/github\.com\/DredsGG\/maratona\/releases\/download\/(?!.*\.\.)/;
+const paginaSegura = (u) => (typeof u === 'string' && PAGINA_OK.test(u) ? u : PAGINA_PADRAO);
+const zipSeguro = (u) => (typeof u === 'string' && ZIP_OK.test(u) ? u : null);
+
 // ───────────────────────── atualização (regras 7 e 14 do hub) ─────────────────────────
 // Procura nos Releases do GitHub (regra 14, revisada 2026-10-27 20h): ao abrir o navegador, na instalação, a cada 30 min,
 // quando a página da Crunchyroll abre ou volta a ficar visível (no máximo 1 vez a cada 10 min) e no botão do menu.
@@ -35,7 +43,7 @@ async function procurar() {
     const ultima = String(j.tag_name || '').replace(/^v/i, '');
     const asset = (re) => ((j.assets || []).find((a) => re.test(a.name)) || {}).browser_download_url || null;
     const urgente = /urgent/i.test(String(j.name || '') + ' ' + String(j.tag_name || ''));
-    return salvarUpd(Object.assign(base, { ultima, urgente, titulo: String(j.name || '').slice(0, 120), notas: String(j.body || '').slice(0, 4000), pagina: j.html_url || null, zip: asset(/\.zip$/i),
+    return salvarUpd(Object.assign(base, { ultima, urgente, titulo: String(j.name || '').slice(0, 120), notas: String(j.body || '').slice(0, 4000), pagina: paginaSegura(j.html_url), zip: zipSeguro(asset(/\.zip$/i)),
       disponivel: !!ultima && cmpVer(ultima, versaoAtual()) > 0, erro: null, semRelease: false }));
   } catch (e) {
     return salvarUpd(Object.assign(base, { erro: String((e && e.message) || e) }));
@@ -44,14 +52,15 @@ async function procurar() {
 
 async function aplicar() {
   const st = (await ext.storage.local.get(UPD_KEY))[UPD_KEY] || {};
-  const pagina = st.pagina || `https://github.com/${REPO}/releases/latest`;
+  const pagina = paginaSegura(st.pagina);
+  const zip = zipSeguro(st.zip);
   if (await tipoInstalacao() === 'normal' && ext.runtime.requestUpdateCheck) {
     const res = await ext.runtime.requestUpdateCheck().then((r) => (r && r.status) || r).catch(() => 'no_update');
     if (res === 'update_available') { setTimeout(() => ext.runtime.reload(), 1500); return { modo: 'loja' }; }
   }
   // por pasta (modo desenvolvedor): baixa o zip do Release; o guia ensina a extrair por cima da pasta
-  if (st.zip && /^https:\/\/github\.com\//.test(st.zip)) {
-    try { await ext.downloads.download({ url: st.zip, conflictAction: 'uniquify', saveAs: false }); } catch (_) { await ext.tabs.create({ url: pagina }); }
+  if (zip) {
+    try { await ext.downloads.download({ url: zip, conflictAction: 'uniquify', saveAs: false }); } catch (_) { await ext.tabs.create({ url: pagina }); }
   } else await ext.tabs.create({ url: pagina });
   await salvarUpd({ baixadoEm: Date.now() });
   return { modo: 'download' };

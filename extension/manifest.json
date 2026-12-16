@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Maratona",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "default_locale": "en",
   "description": "__MSG_appDesc__",
   "icons": {
@@ -28,7 +28,6 @@
   ],
   "host_permissions": [
     "https://www.crunchyroll.com/*",
-    "https://static.crunchyroll.com/*",
     "https://api.github.com/*"
   ],
   "content_scripts": [
@@ -37,6 +36,7 @@
         "https://www.crunchyroll.com/*"
       ],
       "js": [
+        "src/seguro.js",
         "src/i18n.js",
         "src/novidades.js",
         "src/vendor/qrcode.js",

@@ -7,11 +7,12 @@
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1'; // deixa o ctx.route enxergar o fetch do fundo
 const { chromium } = await import('playwright');
 import path from 'path';
+import { fileURLToPath } from 'url';
 import os from 'os';
 import fs from 'fs';
 import { routes } from './mock.mjs';
 
-const EXT = path.resolve(process.argv[2] || '../extension');
+const EXT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '../extension'));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let ok = true;
 const check = (name, cond, info) => { if (!cond) ok = false; console.log((cond ? '✔' : '✘') + ' ' + name + (info !== undefined ? '  ' + JSON.stringify(info) : '')); };

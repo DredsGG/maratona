@@ -280,9 +280,9 @@
     h = document.createElement('maratona-ring');
     h.dataset.sid = sid;
     const sr = h.attachShadow({ mode: 'open' });
-    sr.innerHTML = `<style>${RING_CSS}</style><button class="rg ld" type="button"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+    montarSeguro(sr, `<style>${RING_CSS}</style><button class="rg ld" type="button"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
       <circle class="tr" cx="22" cy="22" r="${R}"/><circle class="pg" cx="22" cy="22" r="${R}" stroke-dasharray="${CIRC.toFixed(2)}" stroke-dashoffset="${CIRC.toFixed(2)}"/></svg>
-      <span class="nm"></span></button>`;
+      <span class="nm"></span></button>`);
     // o card inteiro é um link: nada do que acontece na rodelinha chega a ele
     for (const t of ['click', 'dblclick', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'auxclick', 'contextmenu', 'touchstart', 'keydown']) h.addEventListener(t, (e) => { e.stopPropagation(); if (t === 'click' || t === 'auxclick') e.preventDefault(); });
     sr.querySelector('.rg').addEventListener('click', () => togglePop(sid, h));
@@ -303,7 +303,7 @@
     if (p) {
       const off = CIRC * (1 - p.pct / 100);
       if (pg.getAttribute('stroke-dashoffset') !== off.toFixed(2)) requestAnimationFrame(() => pg.setAttribute('stroke-dashoffset', off.toFixed(2)));
-      nm.innerHTML = `${p.pct}<small>%</small>`;
+      montarSeguro(nm, `${p.pct}<small>%</small>`);
       const lbl = `${T.fRing(p.pct)} · ${T.fOf(p.w, p.total)}${p.novos ? ' · ' + T.fNovos(p.novos) : ''}`;
       b.title = lbl; b.setAttribute('aria-label', lbl);
       if (p.novos) { if (!bd) { bd = document.createElement('span'); bd.className = 'bdg'; b.appendChild(bd); } bd.textContent = '+' + p.novos; } else if (bd) bd.remove();
@@ -386,7 +386,7 @@
     if (!cont) { if (fxNote) { fxNote.remove(); fxNote = null; } return; }
     if (!fxNote) {
       fxNote = document.createElement('maratona-faixas-nota');
-      fxNote.attachShadow({ mode: 'open' }).innerHTML = `<style>${FX_CSS}:host{position:static;height:auto;pointer-events:auto}</style><span class="nota" role="note"></span>`;
+      montarSeguro(fxNote.attachShadow({ mode: 'open' }), `<style>${FX_CSS}:host{position:static;height:auto;pointer-events:auto}</style><span class="nota" role="note"></span>`);
     }
     fxNote.shadowRoot.querySelector('.nota').textContent = L().fxBig;
     if (fxNote.nextSibling !== cont) cont.parentNode.insertBefore(fxNote, cont);
@@ -465,7 +465,7 @@
     if (!fxHost) {
       fxHost = document.createElement('maratona-faixas');
       const sr = fxHost.attachShadow({ mode: 'open' });
-      sr.innerHTML = `<style>${FX_CSS}</style><div class="hs"></div>`;
+      montarSeguro(sr, `<style>${FX_CSS}</style><div class="hs"></div>`);
       for (const t of ['click', 'pointerdown', 'mousedown', 'keydown']) fxHost.addEventListener(t, (e) => e.stopPropagation());
       sr.addEventListener('click', (e) => { if (e.target.closest('[data-fx="t"]')) alternarCompletos(); });
     }
@@ -477,13 +477,13 @@
       fxKey = key;
       const focado = fxHost.shadowRoot.activeElement && fxHost.shadowRoot.activeElement.dataset.fx; // teclado: o foco fica no título
       const nome = [T.fxNovo, T.fxAnd, T.fxComp];
-      fxHost.shadowRoot.querySelector('.hs').innerHTML = heads.map((h) => {
+      montarSeguro(fxHost.shadowRoot.querySelector('.hs'), heads.map((h) => {
         const st = `top:${h.top}px;left:${hx}px;width:${w}px`;
         const tt = `<span class="tt">${h.b === 0 ? '<i></i>' : ''}${esc(nome[h.b])}<span class="ct">· ${h.n}</span></span><span class="ln"></span>`;
         return h.b === 2
           ? `<button class="fx b2${h.fechada ? '' : ' open'}" data-fx="t" type="button" style="${st}" aria-expanded="${!h.fechada}" title="${esc(h.fechada ? T.fxShow : T.fxHide)}">${tt}<span class="chev">${CHEV}</span></button>`
           : `<div class="fx b${h.b}" role="heading" aria-level="2" style="${st}">${tt}</div>`;
-      }).join('');
+      }).join(''));
       const b = focado && fxHost.shadowRoot.querySelector('[data-fx="t"]');
       if (b) b.focus({ preventScroll: true });
     }
@@ -576,7 +576,7 @@
     if (!host) {
       host = document.createElement('maratona-fila');
       root = host.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="pop" role="dialog" hidden></div><div class="veil" hidden></div><div class="pick" role="dialog" aria-modal="true" hidden></div></div>`;
+      montarSeguro(root, `<style>${CSS}</style><div class="wrap"><div class="pop" role="dialog" hidden></div><div class="veil" hidden></div><div class="pick" role="dialog" aria-modal="true" hidden></div></div>`);
       for (const t of ['click', 'dblclick', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'wheel', 'contextmenu']) host.addEventListener(t, (e) => e.stopPropagation());
       root.querySelector('.pop').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el) { e.preventDefault(); popAction(el.dataset.a); } });
       root.querySelector('.veil').addEventListener('click', () => closePick());
@@ -616,12 +616,12 @@
     const st = state.get(sid);
     el.setAttribute('aria-label', title);
     if (!p) {
-      el.innerHTML = `<div class="ph"><b>${esc(title)}</b><div class="sub"><span>${esc(st === 'error' ? T.fErr : T.fLoading)}</span></div><div class="ln"><i style="width:0"></i></div></div>
-        ${st === 'error' ? `<div class="pf"><span></span><button class="lk o" data-a="refresh" type="button">${esc(T.fRetry)}</button></div>` : ''}`;
+      montarSeguro(el, `<div class="ph"><b>${esc(title)}</b><div class="sub"><span>${esc(st === 'error' ? T.fErr : T.fLoading)}</span></div><div class="ln"><i style="width:0"></i></div></div>
+        ${st === 'error' ? `<div class="pf"><span></span><button class="lk o" data-a="refresh" type="button">${esc(T.fRetry)}</button></div>` : ''}`);
       placePop(); return;
     }
     const mins = Math.floor((Date.now() - (c.at || c.tot || Date.now())) / 60000);
-    el.innerHTML = `<div class="ph"><b>${esc(title)}</b><div class="sub"><span>${esc(T.fOf(p.w, p.total))}</span><em>${p.pct}%</em></div><div class="ln"><i style="width:${p.pct}%"></i></div></div>
+    montarSeguro(el, `<div class="ph"><b>${esc(title)}</b><div class="sub"><span>${esc(T.fOf(p.w, p.total))}</span><em>${p.pct}%</em></div><div class="ln"><i style="width:${p.pct}%"></i></div></div>
       ${p.novos ? `<div class="nov"><div><b>${esc(T.fNovos(p.novos))}</b><small>${esc(T.fNovosSub)}</small></div><button class="lk o" data-a="seen" type="button">${esc(T.fOk)}</button></div>` : ''}
       <div class="items">
         ${pop.feito ? `<div class="nov"><div><b>${esc(T.fAllSeenDone)}</b></div><button class="lk o" data-a="undoall" type="button">${esc(T.undo)}</button></div>` : ''}
@@ -632,7 +632,7 @@
         ${pop.ask ? `<div class="ask">${esc(T.fResetAsk)}<div class="row"><button class="lk" data-a="noreset" type="button">${esc(T.cancel)}</button><button class="btn pri" data-a="doreset" type="button">${esc(T.fResetGo)}</button></div></div>` : ''}
         ${p.reset ? `<button class="it" data-a="unreset" type="button"><span class="ic">${ICO.undo}</span><span class="tx"><b>${esc(T.fUndoReset)}</b><small>${esc(T.fUndoResetSub(fmtData(p.reset)))}</small></span></button>` : ''}
       </div>
-      <div class="pf"><span>${st === 'loading' ? esc(T.fLoading) : esc(T.fUpdated(mins))}</span><button class="lk" data-a="refresh" type="button">${esc(T.fRefresh)}</button></div>`;
+      <div class="pf"><span>${st === 'loading' ? esc(T.fLoading) : esc(T.fUpdated(mins))}</span><button class="lk" data-a="refresh" type="button">${esc(T.fRefresh)}</button></div>`);
     placePop();
   }
   async function salvarUser(sid) {
@@ -759,19 +759,19 @@
     const T = L(), c = cache[pick.sid], el = root.querySelector('.pick');
     const cnt = (i) => c.eps.filter((e) => e.s === i && pick.sel.has(e.k)).length, tot = (i) => c.eps.filter((e) => e.s === i).length;
     el.setAttribute('aria-label', T.fMark);
-    el.innerHTML = `<div class="top"><div class="ttl"><span class="kick">${esc(T.fMark)}</span><b>${esc(c.title || titles[pick.sid] || '')}</b><small>${esc(T.fPickHelp)}</small></div>
+    montarSeguro(el, `<div class="top"><div class="ttl"><span class="kick">${esc(T.fMark)}</span><b>${esc(c.title || titles[pick.sid] || '')}</b><small>${esc(T.fPickHelp)}</small></div>
         <button class="x" data-p="close" type="button" aria-label="${esc(T.close)}" title="${esc(T.close)}">${ICO.x}</button></div>
       ${c.seasons.length > 1 ? `<div class="tabs" role="tablist">${c.seasons.map((s, i) => `<button class="tab${i === pick.tab ? ' on' : ''}" role="tab" aria-selected="${i === pick.tab}" data-p="tab" data-i="${i}" type="button" title="${esc(seasonName(c, i))}">${esc(seasonName(c, i))}<span>${cnt(i)}/${tot(i)}</span></button>`).join('')}</div>` : ''}
       <div class="tools"><button class="lk o" data-p="sall" type="button">${esc(T.fSeasonAll)}</button><button class="lk" data-p="snone" type="button">${esc(T.fSeasonNone)}</button><span class="sp"></span>
         <button class="lk o" data-p="all" type="button">${esc(T.fAll)}</button><button class="lk" data-p="none" type="button">${esc(T.fNone)}</button></div>
       <div class="grid">${c.eps.map((e, idx) => e.s !== pick.tab ? '' : `<button class="ep${pick.sel.has(e.k) ? ' on' : ''}" type="button" data-idx="${idx}" aria-pressed="${pick.sel.has(e.k)}" title="${esc(`E${e.n}${e.t ? ' · ' + e.t : ''}`)}">${esc(e.n)}</button>`).join('')}</div>
-      <div class="ft"><span class="cnt">${T.fCount(`<b>${pick.sel.size}</b>`, c.eps.length)}</span><button class="lk" data-p="close" type="button">${esc(T.cancel)}</button><button class="btn pri" data-p="save" type="button">${esc(T.fSave)}</button></div>`;
+      <div class="ft"><span class="cnt">${T.fCount(`<b>${pick.sel.size}</b>`, c.eps.length)}</span><button class="lk" data-p="close" type="button">${esc(T.cancel)}</button><button class="btn pri" data-p="save" type="button">${esc(T.fSave)}</button></div>`);
   }
   function refreshPickCounts() {
     const T = L(), c = cache[pick.sid], el = root.querySelector('.pick');
     for (const b of el.querySelectorAll('.ep')) { const on = pick.sel.has(c.eps[+b.dataset.idx].k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     for (const b of el.querySelectorAll('.tab')) { const i = +b.dataset.i; b.querySelector('span').textContent = `${c.eps.filter((e) => e.s === i && pick.sel.has(e.k)).length}/${c.eps.filter((e) => e.s === i).length}`; }
-    el.querySelector('.cnt').innerHTML = T.fCount(`<b>${pick.sel.size}</b>`, c.eps.length);
+    montarSeguro(el.querySelector('.cnt'), T.fCount(`<b>${pick.sel.size}</b>`, c.eps.length));
   }
   function setEp(idx, on) { const k = cache[pick.sid].eps[idx].k; if (on) pick.sel.add(k); else pick.sel.delete(k); }
   function wirePick() {

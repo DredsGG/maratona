@@ -5,11 +5,12 @@
 // Uso: node rollback-e2e.mjs <pasta-HEAD> <pasta-main>
 import { chromium } from 'playwright';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import os from 'os';
 import fs from 'fs';
 import { DB, handle } from './fila-mock.mjs';
 
-const HEAD = path.resolve(process.argv[2] || '../extension');
+const HEAD = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '../extension'));
 const MAIN = path.resolve(process.argv[3] || '');
 if (!process.argv[3] || !fs.existsSync(path.join(MAIN, 'manifest.json'))) { console.error('uso: node rollback-e2e.mjs <pasta-HEAD> <pasta-main com manifest.json>'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

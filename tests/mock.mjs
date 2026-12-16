@@ -107,7 +107,7 @@ export async function routes(ctx, lang = 'pt', { events = true } = {}) {
     if (!events || !e) return r.fulfill({ status: 404, body: 'not found' });
     const j = { lastUpdated: '2026-10-27T00:00:00Z', mediaId: id };
     for (const s of e.segs) j[s.type] = { type: s.type, start: s.start, end: s.end };
-    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': 'https://www.crunchyroll.com' }, body: JSON.stringify(j) });
   });
   await ctx.route('https://www.crunchyroll.com/**', async (r) => {
     const u = new URL(r.request().url());

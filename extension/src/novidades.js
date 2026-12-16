@@ -2,6 +2,9 @@
 // Frases curtas, do ponto de vista de quem usa. Aparece uma vez, na primeira abertura depois da atualização.
 globalThis.MT_NOVIDADES = {
   pt: {
+    '1.4.4': [
+      "Por dentro: a interface da Maratona passou a ser montada de forma mais segura. Nada muda no que você vê.",
+    ],
     '1.4.3': [
       "O aviso de versão nova no ícone não some mais.",
       "Abas abertas recebem a versão nova mesmo se o navegador economizar memória.",
@@ -46,6 +49,9 @@ globalThis.MT_NOVIDADES = {
     ],
   },
   en: {
+    '1.4.4': [
+      "Under the hood: Maratona's interface is now built in a safer way. Nothing changes in what you see.",
+    ],
     '1.4.3': [
       "The new-version badge on the icon no longer disappears.",
       "Open tabs get the new version even if the browser saves memory.",
@@ -90,6 +96,9 @@ globalThis.MT_NOVIDADES = {
     ],
   },
   es: {
+    '1.4.4': [
+      "Por dentro: la interfaz de Maratona ahora se construye de forma más segura. No cambia nada de lo que ves.",
+    ],
     '1.4.3': [
       "El aviso de versión nueva en el icono ya no desaparece.",
       "Las pestañas abiertas reciben la versión nueva aunque el navegador ahorre memoria.",

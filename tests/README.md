@@ -27,6 +27,8 @@ Tem que terminar com `TUDO PASSOU`. As capturas vão para `shots/`.
 ```
 node fila-e2e.mjs ../extension   # 89 checagens na v1.4.1: rodelinha, janela, marcar, recomeçar, episódio novo, sininho, faixas e marcar na Crunchyroll
 node apoio-e2e.mjs ../extension  # botão Apoiar ♥
+node seguro-e2e.mjs ../extension # montarSeguro: sem script, on*, javascript:, mXSS
+node sw-links-e2e.mjs ../extension # sw.js: só links do Release da Maratona (página e zip), senão página padrão e nenhum download
 ```
 
 A Fila simulada (`fila-mock.mjs`) imita a lista virtual medida ao vivo em 2026-11-11: TanStack Virtual em modo janela, uma `div`
